@@ -1,0 +1,14 @@
+{
+  "categories": [
+    {"id": "honesty", "name": "Honesty"},
+    {"id": "courage", "name": "Courage"},
+    {"id": "kindness", "name": "Kindness"},
+    {"id": "sharing", "name": "Sharing"},
+    {"id": "respect", "name": "Respect for elders"},
+    {"id": "patience", "name": "Patience and hard work"},
+    {"id": "friendship", "name": "Friendship and teamwork"},
+    {"id": "humility", "name": "Humility"},
+    {"id": "gratitude", "name": "Gratitude and nature"},
+    {"id": "wisdom", "name": "Wisdom and clever thinking"}
+  ]
+}

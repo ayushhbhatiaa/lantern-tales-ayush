@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lantern Tales: personalised storybooks</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>:root{color-scheme:light}body{margin:0;background:#fff9ef;color:#2a2150;font-family:system-ui,sans-serif}main{max-width:440px;margin:auto;padding:20px}h1{font:700 30px/1.2 Georgia,serif;color:#4a2fbd;margin:8px 0}canvas{width:100%;border-radius:18px;box-shadow:0 10px 28px #4a2fbd33;display:block}label{display:block;font-weight:700;margin:14px 0 6px}input,select{width:100%;box-sizing:border-box;height:48px;border:1px solid #cfc6f0;border-radius:12px;padding:0 12px;font-size:16px;background:#fff;color:#2a2150}button{width:100%;height:52px;border:0;border-radius:26px;background:#c2255c;color:#fff;font-size:17px;font-weight:700;margin-top:14px}button.alt{background:#4a2fbd}button:disabled{opacity:.4}.row{display:flex;gap:10px}[hidden]{display:none}</style></head><body><main>
+<section id="home"><h1>A bedtime story starring your child</h1><p>The Lantern in the Mango Tree: a 12-page picture book about courage and kindness.</p><canvas id="cover" width="800" height="1000" role="img" aria-label="Book cover"></canvas><label for="name">Child’s first name</label><input id="name" maxlength="20" autocomplete="off"><label for="pro">Pronoun</label><select id="pro"><option value="her">She / her</option><option value="his">He / him</option><option value="their">They / them</option></select><label for="skin">Skin tone</label><select id="skin"><option value="#f2cfae">Light</option><option value="#e8b48c" selected>Medium</option><option value="#c98d63">Tan</option><option value="#8d5a3b">Deep</option></select><button id="make">Create my book</button><p><small>The name stays on your phone. Nothing is uploaded.</small></p></section>
+<section id="reader" hidden><canvas id="page" width="800" height="1000" role="img"></canvas><p id="count" aria-live="polite"></p><div class="row"><button class="alt" id="prev">Back</button><button class="alt" id="next">Next</button></div><button id="pdf">Download PDF</button><button class="alt" id="again">Change details</button></section></main>
+<script>
+const $=id=>document.getElementById(id);
+let n=0,kid='Aanya',pro='her',skin='#e8b48c';
+const story=()=>[`One evening, ${kid} heard Grandma say the old mango tree kept a secret.`,`At bedtime, something blinked outside ${pro} window.`,`It was Milo, a little fox, waving from the garden.`,`“The village lantern has lost its light,” said Milo.`,`Together, ${kid} and Milo tiptoed past the sleeping houses.`,`The path was dark. ${kid} felt a bit afraid.`,`“We can be scared and still take one step,” said ${kid}.`,`They found the lantern high among the mangoes.`,`${kid} shared a snack with a hungry owl.`,`The owl flew up and gently brought the lantern down.`,`Its light returned, warm from their kindness.`,`${kid} fell asleep smiling. A kind heart lights the way.`];
+// sky top, sky bottom, child x, fox x (0=none), lantern [x,y,lit] or 0, owl
+const S=[['#5b4bd6','#ffb36b',420,0,0,0],['#1d2766','#6a5acd',330,0,[620,330,1],0],['#1d2766','#7b63d6',240,570,0,0],['#26347d','#9a6fd0',260,540,[400,620,0],0],['#141c52','#46509e',300,520,0,0],['#0b0f33','#252c63',330,500,0,0],['#1d2766','#d77fa8',320,540,0,0],['#26347d','#8b6fd6',250,540,[560,250,0],0],['#3b3a8f','#e58fa5',250,0,[560,220,0],1],['#3b3a8f','#f0a080',220,580,[430,330,0],1],['#5b4bd6','#ffd27a',260,560,[410,450,1],0],['#141c52','#6a5acd',400,610,[180,560,1],0]];
+function draw(cv,i,title){const c=cv.getContext('2d'),[top,bot,cx,fx,lan,owl]=S[i];
+const dot=(x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,7);c.fill()};
+const shape=(f,p)=>{c.fillStyle=f;c.fill(new Path2D(p))};
+let g=c.createLinearGradient(0,0,0,760);g.addColorStop(0,top);g.addColorStop(1,bot);c.fillStyle=g;c.fillRect(0,0,800,1000);
+for(let k=0;k<28;k++)dot((k*197+i*53)%800,(k*89)%330+20,k%3+1,'#fff3c4');
+dot(660,130,55,'#ffe9a8');dot(636,112,48,top);
+shape('#2f9c7a','M0 650Q220 540 450 640T800 600V1000H0Z');shape('#7a4e3a','M80 760Q120 560 90 360H150Q140 580 180 760Z');
+[[60,340,110],[190,280,130],[240,400,90]].forEach(a=>dot(...a,'#1f8a60'));[[90,330],[200,250],[260,390]].forEach(([x,y])=>dot(x,y,18,'#ffb43b'));
+shape('#16705a','M0 730Q300 660 800 740V1000H0Z');
+if(lan){const[x,y,lit]=lan;if(lit){g=c.createRadialGradient(x,y,0,x,y,130);g.addColorStop(0,'#fff3a6');g.addColorStop(1,'#fff3a600');dot(x,y,130,g)}c.fillStyle='#8a6a2a';c.fillRect(x-3,y-70,6,40);c.fillStyle=lit?'#ffd34d':'#b8ad86';c.beginPath();c.roundRect(x-25,y-32,50,64,16);c.fill()}
+shape('#e8663f',`M${cx-60} 760L${cx-28} 620H${cx+28}L${cx+60} 760Z`);dot(cx,575,58,skin);shape('#2b1d2a',`M${cx-60} 578Q${cx-66} 495 ${cx} 505Q${cx+72} 500 ${cx+58} 590Q${cx+40} 530 ${cx-60} 578Z`);
+dot(cx-20,582,7,'#24303f');dot(cx+20,582,7,'#24303f');c.strokeStyle='#24303f';c.lineWidth=5;c.beginPath();c.arc(cx,598,16,.3,2.84);c.stroke();
+if(fx){shape('#ee7428',`M${fx+40} 760Q${fx+150} 750 ${fx+110} 630Q${fx+100} 700 ${fx+30} 700Z`);dot(fx,715,52,'#ee7428');shape('#ee7428',`M${fx-72} 640L${fx-70} 550L${fx-20} 600ZM${fx+20} 600L${fx+70} 550L${fx+72} 640Z`);dot(fx,645,68,'#ffa04e');dot(fx,675,35,'#fff6e0');[[-28,632],[28,632],[0,665]].forEach(([d,y])=>dot(fx+d,y,9,'#24303f'))}
+if(owl){dot(560,370,60,'#8d6748');dot(535,355,22,'#fff');dot(585,355,22,'#fff');dot(535,355,9,'#222');dot(585,355,9,'#222');shape('#ffb43b','M548 380H572L560 404Z')}
+c.fillStyle='#fff9ef';c.beginPath();c.roundRect(35,780,730,185,28);c.fill();c.fillStyle='#2a2150';c.textAlign='center';c.font='bold 36px Georgia,serif';
+const words=(title||story()[i]).split(' '),lines=[''];words.forEach(w=>{const t=(lines.at(-1)+' '+w).trim();c.measureText(t).width>660?lines.push(w):lines[lines.length-1]=t});
+lines.forEach((l,k)=>c.fillText(l,400,880-(lines.length-1)*24+k*48));}
+function show(){draw($('page'),n);$('page').setAttribute('aria-label',story()[n]);$('count').textContent=`Page ${n+1} of 12`;$('prev').disabled=n===0;$('next').disabled=n===11}
+const view=r=>{$('home').hidden=r;$('reader').hidden=!r;scrollTo(0,0)};
+$('make').onclick=()=>{const v=$('name').value.trim();if(!v){$('name').focus();$('name').placeholder='Please enter a name';return}kid=v;pro=$('pro').value;skin=$('skin').value;n=0;show();view(true)};
+$('prev').onclick=()=>{n--;show()};$('next').onclick=()=>{n++;show()};$('again').onclick=()=>view(false);
+$('pdf').onclick=()=>{if(!window.jspdf){$('count').textContent='PDF tool did not load. Check your connection and reload.';return}
+const doc=new jspdf.jsPDF({unit:'px',format:[800,1000],hotfixes:['px_scaling']}),cv=document.createElement('canvas');cv.width=800;cv.height=1000;
+for(let i=0;i<12;i++){draw(cv,i);if(i)doc.addPage([800,1000]);doc.addImage(cv.toDataURL('image/jpeg',.9),'JPEG',0,0,800,1000)}doc.save('lantern-tale.pdf')};
+draw($('cover'),10,'The Lantern in the Mango Tree');
+</script></body></html>
